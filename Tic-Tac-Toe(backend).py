@@ -1,4 +1,3 @@
-# File Name: Tic-Tac-Toe(backend).py
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 import math
@@ -121,4 +120,5 @@ def handle_move():
         return jsonify({'board': board, 'game_over': False, 'turn': current_player})
 
 if __name__ == '__main__':
+
     app.run(debug=True, port=5000)
