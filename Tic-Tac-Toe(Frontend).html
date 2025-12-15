@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tic-Tac-Toe Ultimate</title>
+    <style>
+        /* --- CORE STYLES --- */
+        body {
+            background-color: #121216;
+            color: #e0e0e0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* --- BACK BUTTON --- */
+        .back-btn-wrapper {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: none;
+        }
+        .btn-back {
+            background: transparent;
+            border: 2px solid #3a3a44;
+            color: #888;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .btn-back:hover {
+            border-color: #00d18b;
+            color: #00d18b;
+            transform: translateX(-3px);
+        }
+
+        h1 { margin: 0 0 5px 0; font-size: 2.5rem; letter-spacing: 2px; }
+        .subtitle { color: #888; font-size: 0.9rem; margin-bottom: 25px; }
+
+        .status {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            height: 30px;
+            color: #00d18b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* --- GAME BOARD --- */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 110px);
+            grid-template-rows: repeat(3, 110px);
+            gap: 12px;
+            background-color: #2c2c34;
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.6);
+            display: none;
+            position: relative;
+        }
+
+        .cell {
+            width: 110px;
+            height: 110px;
+            background-color: #1e1e24;
+            border: none;
+            font-size: 4rem;
+            font-weight: 800;
+            cursor: pointer;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
+        }
+        .cell:hover { background-color: #26262e; transform: translateY(-2px); }
+        .cell:active { transform: scale(0.95); }
+
+        .x { color: #ff4757; text-shadow: 0 0 20px rgba(255, 71, 87, 0.6); }
+        .o { color: #2ed573; text-shadow: 0 0 20px rgba(46, 213, 115, 0.6); }
+
+        /* --- OVERLAYS --- */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 10, 15, 0.9);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: opacity 0.3s;
+        }
+
+        .menu-box {
+            background: linear-gradient(145deg, #2c2c34, #202025);
+            padding: 50px;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+            border: 1px solid #3a3a44;
+            min-width: 320px;
+        }
+
+        /* Animation */
+        .popup-animation { animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55); }
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+
+        .win-icon { font-size: 4rem; margin-bottom: 15px; display: block; }
+        
+        /* FIXED WIN TITLE STYLE - NO GRADIENT BOX */
+        .win-title { 
+            font-size: 2.8rem; 
+            margin-bottom: 10px; 
+            font-weight: 900;
+            color: #FFD700; /* Solid Gold Color */
+            text-shadow: 0 0 25px rgba(255, 215, 0, 0.6); /* Glow Effect */
+            letter-spacing: 1px;
+            line-height: 1.2;
+        }
+
+        .win-msg { font-size: 1.2rem; color: #bbb; margin-bottom: 30px; }
+
+        /* Buttons */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            margin: 12px 0;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary { 
+            background: linear-gradient(90deg, #00d18b, #00b894); 
+            color: #121216; 
+            box-shadow: 0 5px 20px rgba(0, 209, 139, 0.4);
+        }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0, 209, 139, 0.6); }
+
+        .btn-secondary { 
+            background: #4a4a55; 
+            color: white; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .btn-secondary:hover { transform: translateY(-3px); background: #5a5a66; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="back-btn-wrapper" id="back-wrapper">
+        <button class="btn-back" onclick="showMainMenu()">⬅ Back to Menu</button>
+    </div>
+
+    <h1>Tic-Tac-Toe</h1>
+    <div class="subtitle">Ultimate Edition</div>
+    <div class="status" id="status">Turn: Player X</div>
+    
+    <div class="board" id="board"></div>
+
+    <div id="start-menu" class="overlay">
+        <div class="menu-box popup-animation">
+            <div style="font-size: 3rem; margin-bottom: 10px;">🎮</div>
+            <div style="font-size: 2rem; font-weight: bold; margin-bottom: 30px; color: white;">Choose Mode</div>
+            <button class="btn btn-primary" onclick="startGame('pvp')">👥 2 Players</button>
+            <button class="btn btn-secondary" onclick="startGame('pvc')">🤖 Vs Computer</button>
+        </div>
+    </div>
+
+    <div id="result-popup" class="overlay hidden">
+        <div class="menu-box popup-animation">
+            <div class="win-icon" id="win-icon">🏆</div>
+            
+            <div class="win-title" id="winner-text">Player X Wins!</div>
+            
+            <div class="win-msg" id="winner-msg">Congratulations on the victory!</div>
+            
+            <button class="btn btn-primary" onclick="resetGame()">🔄 Play Again</button>
+            <button class="btn btn-secondary" onclick="showMainMenu()">🏠 Main Menu</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://127.0.0.1:5000";
+        const boardEl = document.getElementById('board');
+        const statusEl = document.getElementById('status');
+        const startMenu = document.getElementById('start-menu');
+        const resultPopup = document.getElementById('result-popup');
+        const backBtnWrapper = document.getElementById('back-wrapper');
+        
+        let gameActive = false;
+        let currentMode = 'pvc';
+
+        async function startGame(mode) {
+            currentMode = mode;
+            startMenu.classList.add('hidden');
+            resultPopup.classList.add('hidden');
+            backBtnWrapper.style.display = 'block'; 
+            boardEl.style.display = 'grid';
+            
+            boardEl.innerHTML = '';
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const btn = document.createElement('button');
+                    btn.classList.add('cell');
+                    btn.onclick = () => makeMove(r, c, btn);
+                    boardEl.appendChild(btn);
+                }
+            }
+
+            try {
+                await fetch(`${API_URL}/start_game`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mode: mode })
+                });
+                gameActive = true;
+                statusEl.innerText = (mode === 'pvc') ? "Your Turn (X)" : "Player X's Turn";
+                statusEl.style.color = "#00d18b";
+            } catch (e) {
+                alert("Error: Python Backend connect nahi ho raha hai!");
+            }
+        }
+
+        async function makeMove(r, c, btn) {
+            if (!gameActive || btn.innerText !== "") return;
+
+            if (currentMode === 'pvc') {
+                btn.innerText = "X";
+                btn.classList.add('x');
+                statusEl.innerText = "AI Thinking...";
+                statusEl.style.color = "#888";
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/move`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ row: r, col: c })
+                });
+                
+                const data = await response.json();
+                if (data.error) return;
+
+                updateBoard(data.board);
+
+                if (data.game_over) {
+                    gameActive = false;
+                    setTimeout(() => showResult(data.winner), 400); 
+                } else {
+                    if (currentMode === 'pvc') {
+                        statusEl.innerText = "Your Turn (X)";
+                        statusEl.style.color = "#00d18b";
+                    } else {
+                        const player = (data.turn === 1) ? "X" : "O";
+                        statusEl.innerText = `Player ${player}'s Turn`;
+                        statusEl.style.color = (player === "X") ? "#ff4757" : "#2ed573";
+                    }
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        function updateBoard(boardData) {
+            const cells = document.querySelectorAll('.cell');
+            let i = 0;
+            boardData.forEach(row => {
+                row.forEach(cellVal => {
+                    const cell = cells[i];
+                    if (cellVal === 1) {
+                        cell.innerText = "X";
+                        if (!cell.classList.contains('x')) cell.classList.add('x');
+                    } else if (cellVal === 2) {
+                        cell.innerText = "O";
+                        if (!cell.classList.contains('o')) cell.classList.add('o');
+                    }
+                    i++;
+                });
+            });
+        }
+
+        function showResult(winner) {
+            resultPopup.classList.remove('hidden');
+            const box = resultPopup.querySelector('.menu-box');
+            box.classList.remove('popup-animation');
+            void box.offsetWidth; 
+            box.classList.add('popup-animation');
+
+            const title = document.getElementById('winner-text');
+            const msg = document.getElementById('winner-msg');
+            const icon = document.getElementById('win-icon');
+
+            // Set simple styling logic to avoid bugs
+            title.style.color = "#FFD700"; // Gold
+
+            if (winner === 'Draw') {
+                title.innerText = "It's a Draw!";
+                title.style.color = "#aaa";
+                msg.innerText = "Well fought match!";
+                icon.innerText = "🤝";
+            } else {
+                // Ensure clear text
+                if (winner === 'You') title.innerText = "You Win!";
+                else if (winner === 'AI') title.innerText = "AI Wins!";
+                else title.innerText = winner + " Wins!";
+                
+                msg.innerText = "Amazing play! 🎉";
+                icon.innerText = "🏆";
+            }
+        }
+
+        function resetGame() { startGame(currentMode); }
+        function showMainMenu() {
+            resultPopup.classList.add('hidden');
+            boardEl.style.display = 'none';
+            backBtnWrapper.style.display = 'none';
+            startMenu.classList.remove('hidden');
+            const box = startMenu.querySelector('.menu-box');
+            box.classList.remove('popup-animation');
+            void box.offsetWidth; 
+            box.classList.add('popup-animation');
+        }
+    </script>
+</body>
+</html>
